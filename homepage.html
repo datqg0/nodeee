@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAT</title>
+  <style>
+    :root{--c1:#00f260;--c2:#0575e6;--bg1:#0f2027;--bg2:#203a43;--bg3:#2c5364}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,system-ui}
+    body{background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));color:#fff;overflow:hidden}
+
+    .container{position:relative;z-index:3;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+
+    h1{font-size:clamp(40px,6vw,80px);
+      background:linear-gradient(90deg,var(--c1),var(--c2));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      animation:glow 2s infinite alternate}
+
+    #typing{margin-top:10px;font-size:18px;opacity:.8}
+
+    .btn{margin-top:25px;padding:12px 30px;border:none;border-radius:999px;
+      background:linear-gradient(90deg,#ff416c,#ff4b2b);color:#fff;cursor:pointer}
+
+    @keyframes glow{from{text-shadow:0 0 10px var(--c1)}to{text-shadow:0 0 30px var(--c2)}}
+
+    /* POPUP */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);
+      display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:.3s;z-index:5}
+    .overlay.active{opacity:1;pointer-events:auto}
+    .popup{background:rgba(255,255,255,.05);padding:25px;border-radius:20px;backdrop-filter:blur(10px);
+      transform:scale(.8);transition:.3s}
+    .overlay.active .popup{transform:scale(1)}
+
+    canvas{position:fixed;inset:0;z-index:1}
+    #matrix{z-index:0}
+
+    /* cursor trail */
+    .trail{position:fixed;width:8px;height:8px;background:var(--c1);border-radius:50%;pointer-events:none;opacity:.7}
+  </style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<canvas id="math"></canvas>
+
+<div class="container">
+  <h1>DAT</h1>
+  <div id="typing"></div>
+  <button class="btn" id="openBtn">Click me</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="popup">
+    <h2 style="text-align: center;">🚀 MAX LEVEL</h2>
+    <p style="text-align: center;">Hibro 😎</p>
+  </div>
+</div>
+
+<script>
+// ===== POPUP =====
+const overlay=document.getElementById('overlay');
+document.getElementById('openBtn').onclick=()=>overlay.classList.add('active');
+function closePopup(){overlay.classList.remove('active')}
+overlay.onclick=e=>{if(e.target===overlay)closePopup()}
+document.onkeydown=e=>{if(e.key==='Escape')closePopup()}
+
+// ===== TYPING EFFECT =====
+const text="Code • Math • Algo vibes";
+let i=0;const typing=document.getElementById('typing');
+function type(){
+  if(i<text.length){typing.innerHTML+=text[i++];setTimeout(type,50)}
+}
+type();
+
+// ===== MATRIX RAIN =====
+const m=document.getElementById('matrix');const mtx=m.getContext('2d');
+let w,h;function resize(){w=m.width=innerWidth;h=m.height=innerHeight}
+resize();addEventListener('resize',resize);
+const letters='01アイウエオカキクケコ';
+const fontSize=14;const cols=Math.floor(w/fontSize);
+const drops=Array(cols).fill(1);
+function drawMatrix(){
+  mtx.fillStyle='rgba(0,0,0,0.05)';mtx.fillRect(0,0,w,h);
+  mtx.fillStyle='#0f0';mtx.font=fontSize+'px monospace';
+  for(let i=0;i<drops.length;i++){
+    const t=letters[Math.floor(Math.random()*letters.length)];
+    mtx.fillText(t,i*fontSize,drops[i]*fontSize);
+    if(drops[i]*fontSize>h&&Math.random()>0.975)drops[i]=0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix,33);
+
+// ===== MATH CANVAS =====
+const c=document.getElementById('math');const ctx=c.getContext('2d');
+function resize2(){c.width=innerWidth;c.height=innerHeight}
+resize2();addEventListener('resize',resize2);
+let t=0;
+function draw(){
+  ctx.clearRect(0,0,c.width,c.height);
+  t+=0.02;
+  ctx.strokeStyle='rgba(0,200,255,0.4)';
+  ctx.beginPath();
+  for(let x=0;x<c.width;x++){
+    let y=c.height/2+Math.sin(x*0.01+t)*50;
+    if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ===== CURSOR TRAIL =====
+document.addEventListener('mousemove',e=>{
+  const d=document.createElement('div');
+  d.className='trail';
+  d.style.left=e.clientX+'px';
+  d.style.top=e.clientY+'px';
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),500);
+});
+
+// ===== PARALLAX =====
+document.addEventListener('mousemove',e=>{
+  const x=(e.clientX/window.innerWidth-0.5)*10;
+  const y=(e.clientY/window.innerHeight-0.5)*10;
+  document.querySelector('.container').style.transform=`translate(${x}px,${y}px)`;
+});
+</script>
+
+</body>
+</html>
